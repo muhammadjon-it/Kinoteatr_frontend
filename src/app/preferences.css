@@ -1,0 +1,138 @@
+/* Интихоби забон ва намоиш дар ҳамаи саҳифаҳо як шакл дорад. */
+.preference-controls {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:none;
+  --control-ink:var(--admin-text,var(--cinema-ink,#262220));
+  --control-line:var(--admin-edge,var(--cinema-line,#d6cbbf));
+  --control-surface:var(--admin-surface,var(--cinema-surface,#fff));
+}
+.preference-language,.preference-theme {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:38px;
+  color:var(--control-ink);
+  background:var(--control-surface);
+  border:1px solid var(--control-line);
+  border-radius:8px;
+}
+.preference-language { padding-inline:8px; }
+.preference-language svg { flex:none; pointer-events:none; }
+.preference-language select {
+  appearance:none;
+  background:transparent;
+  border:0;
+  padding:4px 16px 4px 0;
+  color:inherit;
+  line-height:1.2;
+  font-size:.8rem;
+  cursor:pointer;
+}
+.preference-language option { background:var(--control-surface); color:var(--control-ink); }
+.preference-language svg:last-child { position:absolute; right:7px; }
+.preference-theme { width:38px; }
+.preference-theme:hover,.preference-language:hover { border-color:currentColor; }
+.header-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:12px; }
+.admin-header-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:10px; }
+.login-preferences { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+
+/* Дар ҳолати равшан рангҳои мизоҷ аз рӯи як палитра иваз мешаванд. */
+html[data-theme=light] body { background:#f7f2eb; color:#2c2118; }
+html[data-theme=light] .cinema {
+  --cinema-bg:#f7f2eb;
+  --cinema-surface:#fffaf3;
+  --cinema-panel:#f2e8dc;
+  --cinema-line:#dbcbba;
+  --cinema-ink:#2c2118;
+  --cinema-muted:#665747;
+  --cinema-accent:#8f451b;
+  --cinema-warm:#b66532;
+  color-scheme:light;
+}
+html[data-theme=light] .cinema-header,
+html[data-theme=light] .cinema-footer { background:var(--cinema-surface); }
+html[data-theme=light] .cinema .wordmark svg { color:#ef9a59; }
+html[data-theme=light] .cinema .primary { background:#a05226; color:white; }
+html[data-theme=light] .cinema .primary:hover:not(:disabled) { background:#873e18; }
+html[data-theme=light] .cinema .picture { background:linear-gradient(135deg,#e8d9c7,#f4eadc); }
+html[data-theme=light] .cinema .picture-icon { color:#715744; }
+html[data-theme=light] .hero::after {
+  background:linear-gradient(90deg,#f7f2eb 0%,#f7f2ebed 24%,#f7f2eb50 70%,transparent),
+    linear-gradient(0deg,#f7f2eb 0%,transparent 48%);
+}
+html[data-theme=light] .cinema .seat-plan { --seat-front:#22675e; --seat-middle:#66468a; --seat-back:#4a702e; --seat-booked:#69625c; }
+html[data-theme=light] .cinema .seat.selected { background:#ffcb90; color:#402008; border-color:#a55525; }
+html[data-theme=light] .cinema .hot { background:#f6dfcb; color:#853c15; }
+html[data-theme=light] .cinema p.availability { color:#256347; }
+html[data-theme=light] .cinema p.availability.sold-out,
+html[data-theme=light] .cinema .form-error,
+html[data-theme=light] .cinema .summary small { color:#9c2e24; }
+html[data-theme=light] .cinema .skeleton { background-image:linear-gradient(100deg,#eddfcf 25%,#faf1e3 50%,#eddfcf 75%); }
+html[data-theme=light] .booking-check { color:#286f46; }
+html[data-theme=light] .receipt-card { background:#fffcf7; }
+
+/* Диалогҳо дар portal ҳастанд ва режимро аз HTML мегиранд. */
+html[data-theme=dark] {
+  --background:#201d1b;
+  --foreground:#f4eae0;
+  --border:#48403a;
+  --primary:#f2b766;
+  --primary-foreground:#21160e;
+  --muted:#2d2723;
+  --muted-foreground:#c2b4a7;
+}
+html[data-theme=dark] :is(.admin,.admin-dialog,.admin-alert,.login-shell) {
+  --admin-text:#f4eae0;
+  --admin-muted:#bfafa1;
+  --admin-edge:#483e37;
+  --admin-surface:#211e1b;
+  --admin-canvas:#171513;
+  --admin-accent:#f6c281;
+  --admin-accent-bg:#3d2d1e;
+  --admin-gold:#f2b766;
+  --admin-danger:#ffaaa2;
+  --admin-shadow:0 1px 3px #0006;
+  color:var(--admin-text);
+  color-scheme:dark;
+}
+html[data-theme=dark] .admin .admin-sidebar nav a[aria-current=page],
+html[data-theme=dark] .admin .admin-secondary:hover { border-color:#8a6040; background:var(--admin-accent-bg); }
+html[data-theme=dark] .admin :is(th,tr:hover,tr:focus-within),
+html[data-theme=dark] .admin .small-poster { background:var(--admin-canvas); }
+html[data-theme=dark] .admin .table-code { color:var(--admin-accent); }
+html[data-theme=dark] :is(.admin,.admin-dialog,.login-shell) :is(.admin-filters,.field,.login-form) :is(input,textarea,select) {
+  border-color:var(--admin-edge);
+  background:var(--admin-surface);
+  color:var(--admin-text);
+}
+html[data-theme=dark] .admin .ticket-status { background:#263f32; color:#b5d8c5; }
+html[data-theme=dark] .admin .ticket-status.occupied { background:#3c332e; color:#e4ccbb; }
+html[data-theme=dark] .admin-alert .danger-button { background:#a03532; color:#fff; }
+html[data-theme=dark] :is(.admin-dialog,.admin-alert,.login-shell) .form-error { background:#492725; color:var(--admin-danger); }
+html[data-theme=dark] .admin-dialog .seat-plan { --seat-front:#8abbb7; --seat-middle:#b1a1d5; --seat-back:#a8bf83; --seat-booked:#a99c92; }
+html[data-theme=dark] .chart-track { fill:#433932; }
+html[data-theme=dark] .chart-fill { fill:#e4a659; }
+html[data-theme=dark] .availability-track { stroke:#433932; }
+html[data-theme=dark] .availability-fill { stroke:#e4a659; }
+html[data-theme=dark] .chart-key { background:#66574d; }
+html[data-theme=dark] .chart-key-booked { background:#e4a659; }
+html[data-theme=dark] .admin .row-actions button.danger:hover { background:#492725; }
+
+@media (max-width:700px) {
+  .header-actions { gap:6px; }
+  .admin-header-actions { gap:6px; }
+}
+@media (max-width:520px) {
+  .cinema .header-inner { flex-wrap:wrap; gap:6px 12px; padding-block:8px; }
+  .cinema .header-actions { justify-content:space-between; gap:6px; flex:1 1 auto; }
+  .cinema .header-inner nav a { padding-inline:6px; min-height:34px; }
+  .cinema .preference-language,.cinema .preference-theme { min-height:34px; }
+  .cinema .preference-theme { width:34px; }
+  .cinema .preference-language > svg:first-child { display:none; }
+  html[data-theme=light] .hero::after { background:linear-gradient(90deg,#f7f2ebee,#f7f2eb60),linear-gradient(0deg,#f7f2eb,transparent 70%); }
+}
+
