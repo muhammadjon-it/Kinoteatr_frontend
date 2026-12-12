@@ -47,7 +47,7 @@ try {
   await ready(api + "/movies");
   start("node_modules/next/dist/bin/next", ["start", "-H", "127.0.0.1", "-p", "3300"], resolve(), { API_URL: api });
   await ready(base + "/login");
-  browser = await chromium.launch({ executablePath: browserPath, headless: true });
+  browser = await chromium.launch({ executablePath: browserPath, headless: true, args: ["--disable-gpu"] });
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   // Дастрасии тасвирҳо ҷудогона санҷида мешавад.
   await page.route("https://image.tmdb.org/**", (route) => route.abort());
@@ -59,9 +59,32 @@ try {
   await page.getByRole("combobox", { name: "Genre" }).selectOption("Comedy");
   await page.getByText("No films match your filters.").waitFor();
   await page.getByRole("link", { name: "Tickets", exact: true }).click();
+  const hallType = page.getByRole("combobox", { name: "Hall type" });
+  for (const type of ["Standard", "PRO", "VIP"]) {
+    await hallType.selectOption(type);
+    const tags = page.locator(".ticket-card .hall-type");
+    await tags.filter({ hasText: new RegExp("^" + type + "$") }).first().waitFor();
+    assert.ok((await tags.allTextContents()).every((tag) => tag === type));
+  }
+  await hallType.selectOption("");
   await page.getByRole("button", { name: "Hot tickets" }).click();
   await page.locator(".ticket-card .hot").first().waitFor();
   await page.locator(".ticket-card").first().getByRole("link", { name: "Book now" }).click();
+  const dateSelect = page.getByLabel("Date", { exact: true });
+  const hallSelect = page.getByLabel("Hall", { exact: true });
+  const timeSelect = page.getByLabel("Time", { exact: true });
+  const originalDate = await dateSelect.inputValue();
+  const originalHall = await hallSelect.inputValue();
+  const originalSession = await timeSelect.inputValue();
+  const dates = await dateSelect.locator("option:not([disabled])").allTextContents();
+  assert.ok(originalDate && originalHall && originalSession);
+  const otherDate = dates.find((date) => date !== originalDate);
+  assert.ok(otherDate);
+  await dateSelect.selectOption(otherDate);
+  assert.notEqual(await timeSelect.inputValue(), originalSession);
+  await dateSelect.selectOption(originalDate);
+  await hallSelect.selectOption(originalHall);
+  await timeSelect.selectOption(originalSession);
   await page.getByRole("button", { name: /^A1, front/ }).click();
   await page.getByRole("button", { name: /^C1, middle/ }).click();
   await page.getByLabel("Name", { exact: true }).fill("Browser Customer");
@@ -74,7 +97,7 @@ try {
   assert.equal(jsQR(new Uint8ClampedArray(qr.data), qr.width, qr.height)?.data, code);
   await page.reload();
   assert.equal(await page.locator(".receipt code").innerText(), code);
-  console.log("PASS catalogue, seat selection, booking, receipt refresh and decoded QR");
+  console.log("PASS catalogue, all hall types, showtime selection, multi-seat booking, receipt refresh and decoded QR");
 
   await page.goto(base + "/admin");
   await page.waitForURL("**/login");
@@ -138,6 +161,11 @@ try {
   await page.keyboard.press("Escape");
 
   await nav("Sessions");
+  await page.getByText("Page 1 of 2").waitFor();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await page.getByText("Page 2 of 2").waitFor();
+  await page.getByRole("button", { name: "Previous page" }).click();
+  await page.getByText("Page 1 of 2").waitFor();
   await page.getByRole("button", { name: "Add session" }).click();
   await choose("Movie", "Browser Film Updated");
   await choose("Hall", "Browser Hall Updated");
@@ -176,6 +204,89 @@ try {
   await page.getByLabel("Seat map").waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   console.log("PASS mobile catalogue, tickets, login and seat map");
+
+  // Режим ва забон аз навигатсия ва навсозии саҳифа мегузаранд.
+  await page.goto(base);
+  await page.getByRole("heading", { name: "Now showing" }).waitFor();
+  // Ҳалқа танҳо дар рӯи қуттӣ мемонад, ҳам бо муш ва ҳам бо клавиатура.
+  async function checkGroupedFocus() {
+    const search = page.getByRole("textbox", { name: "Search movies" });
+    const select = page.getByRole("combobox", { name: "Language" });
+    for (const input of [search, select]) {
+      const previous = input === search ? "Browse films" : "Tickets";
+      await page.getByRole("link", { name: previous, exact: true }).focus();
+      await page.keyboard.press("Tab");
+      const focus = await input.evaluate((element) => ({
+        active: document.activeElement === element,
+        inside: getComputedStyle(element).outlineStyle,
+        shadow: getComputedStyle(element).boxShadow,
+        outside: getComputedStyle(element.parentElement).outlineWidth,
+      }));
+      assert.deepEqual(focus, { active: true, inside: "none", shadow: "none", outside: "2px" });
+    }
+    await search.click();
+    assert.equal(await search.evaluate((element) => getComputedStyle(element.parentElement).outlineWidth), "2px");
+  }
+  await checkGroupedFocus();
+
+  const dark = await page.locator(".cinema").evaluate((element) => getComputedStyle(element).backgroundColor);
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+  assert.notEqual(await page.locator(".cinema").evaluate((element) => getComputedStyle(element).backgroundColor), dark);
+  await checkGroupedFocus();
+  console.log("PASS single focus ring on search and language controls in both themes");
+  const language = page.locator(".preference-language select:visible");
+  await language.selectOption("tg");
+  await page.getByRole("heading", { name: "Ҳоло дар кинотеатр" }).waitFor();
+  await page.reload();
+  assert.equal(await page.locator("html").getAttribute("lang"), "tg");
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+  await language.selectOption("ru");
+  await page.getByRole("heading", { name: "Сейчас в кино" }).waitFor();
+  await page.goto(base + "/login");
+  assert.equal(await page.locator("html").getAttribute("lang"), "ru");
+  assert.equal(await language.inputValue(), "ru");
+  await language.selectOption("en");
+  await page.getByRole("heading", { name: "Staff sign in" }).waitFor();
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await page.reload();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  console.log("PASS Tajik, Russian and English, light/dark colors, and persistence across routes and reload");
+
+  // Сеанси муваққатиро пур карда, ҳолати интерфейсро месанҷад.
+  const [hot] = await (await fetch(api + "/tickets?hot=true")).json();
+  const map = await (await fetch(api + "/sessions/" + hot.id + "/seats")).json();
+  const fillSeats = await fetch(api + "/bookings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sessionId: hot.id, customerName: "Test group", phone: "+992900000001",
+      seats: map.seats.filter((seat) => !seat.booked).map((seat) => seat.seatId) }),
+  });
+  assert.equal(fillSeats.status, 201);
+  await page.goto(base + "/tickets");
+  const soldCard = page.locator(".ticket-card").filter({
+    has: page.locator('time[datetime="' + hot.date + "T" + hot.startTime + '+05:00"]'),
+  }).filter({ has: page.getByRole("heading", { name: hot.movieTitle, exact: true }) });
+  await soldCard.getByRole("button", { name: "Sold out" }).waitFor();
+  assert.ok(await soldCard.getByRole("button", { name: "Sold out" }).isDisabled());
+  await page.getByRole("checkbox", { name: "Available only" }).check();
+  await soldCard.waitFor({ state: "hidden" });
+  await page.locator(".ticket-card").first().waitFor();
+
+  // Қатъи кӯтоҳи шабакаро барои skeleton, хато ва Retry тақлид мекунад.
+  await page.route("**/tickets", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    await new Promise((done) => setTimeout(done, 400));
+    await route.abort();
+  });
+  await page.getByRole("button", { name: "Hot tickets" }).click();
+  await page.getByLabel("Loading tickets").waitFor();
+  await page.getByText("Could not load tickets", { exact: true }).waitFor();
+  await page.unroute("**/tickets");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await page.getByText("No hot tickets right now", { exact: true }).waitFor();
+  console.log("PASS sold out state, availability filter, loading skeleton and retry after network failure");
 } finally {
   await browser?.close();
   for (const server of servers.toReversed()) {

@@ -7,6 +7,8 @@
   --control-ink:var(--admin-text,var(--cinema-ink,#262220));
   --control-line:var(--admin-edge,var(--cinema-line,#d6cbbf));
   --control-surface:var(--admin-surface,var(--cinema-surface,#fff));
+  --control-focus:var(--admin-accent,var(--cinema-accent,#9b520e));
+  --control-muted:var(--admin-muted,var(--cinema-muted,#665747));
 }
 .preference-language,.preference-theme {
   position:relative;
@@ -20,22 +22,27 @@
   border:1px solid var(--control-line);
   border-radius:8px;
 }
-.preference-language { padding-inline:8px; }
-.preference-language svg { flex:none; pointer-events:none; }
+.preference-language { padding:0; }
+.preference-language:focus-within { outline:2px solid var(--control-focus); outline-offset:2px; }
+.preference-language svg { position:absolute; color:var(--control-muted); pointer-events:none; }
+.preference-language svg:first-child { left:8px; }
 .preference-language select {
   appearance:none;
   background:transparent;
   border:0;
-  padding:4px 16px 4px 0;
+  min-height:36px;
+  border-radius:inherit;
+  padding:4px 26px 4px 30px;
   color:inherit;
   line-height:1.2;
   font-size:.8rem;
   cursor:pointer;
 }
+.preference-language select:focus { outline:none; box-shadow:none; }
 .preference-language option { background:var(--control-surface); color:var(--control-ink); }
-.preference-language svg:last-child { position:absolute; right:7px; }
+.preference-language svg:last-child { right:7px; }
 .preference-theme { width:38px; }
-.preference-theme:hover,.preference-language:hover { border-color:currentColor; }
+.preference-theme:hover,.preference-language:hover { border-color:var(--control-muted); }
 .header-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:12px; }
 .admin-header-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:10px; }
 .login-preferences { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
@@ -71,7 +78,7 @@ html[data-theme=light] .cinema p.availability { color:#256347; }
 html[data-theme=light] .cinema p.availability.sold-out,
 html[data-theme=light] .cinema .form-error,
 html[data-theme=light] .cinema .summary small { color:#9c2e24; }
-html[data-theme=light] .cinema .skeleton { background-image:linear-gradient(100deg,#eddfcf 25%,#faf1e3 50%,#eddfcf 75%); }
+html[data-theme=light] .skeleton { background-image:linear-gradient(100deg,#eddfcf 25%,#faf1e3 50%,#eddfcf 75%); }
 html[data-theme=light] .booking-check { color:#286f46; }
 html[data-theme=light] .receipt-card { background:#fffcf7; }
 
@@ -109,6 +116,7 @@ html[data-theme=dark] :is(.admin,.admin-dialog,.login-shell) :is(.admin-filters,
   background:var(--admin-surface);
   color:var(--admin-text);
 }
+html[data-theme=dark] .login-shell .login-form { background:transparent; }
 html[data-theme=dark] .admin .ticket-status { background:#263f32; color:#b5d8c5; }
 html[data-theme=dark] .admin .ticket-status.occupied { background:#3c332e; color:#e4ccbb; }
 html[data-theme=dark] .admin-alert .danger-button { background:#a03532; color:#fff; }
@@ -133,6 +141,7 @@ html[data-theme=dark] .admin .row-actions button.danger:hover { background:#4927
   .cinema .preference-language,.cinema .preference-theme { min-height:34px; }
   .cinema .preference-theme { width:34px; }
   .cinema .preference-language > svg:first-child { display:none; }
+  .cinema .preference-language select { min-height:32px; padding-left:8px; }
   html[data-theme=light] .hero::after { background:linear-gradient(90deg,#f7f2ebee,#f7f2eb60),linear-gradient(0deg,#f7f2eb,transparent 70%); }
 }
 

@@ -99,6 +99,7 @@ function RecordEditor({ entity, row, fields, close }: { entity: Entity; row: Rec
   })}>
     <div className="edit-fields">{fields.map((field) => {
       const bound = register(field.name, { required: "Required" });
+      const fieldError = errors[field.name]?.message;
       return <div className="field" key={field.name}>
         <label htmlFor={"edit-" + field.name}>{t(field.label)}</label>
         {field.options ? <Select value={values[field.name] || ""} onValueChange={(value) => setValue(field.name, value, { shouldValidate: true })}>
@@ -108,7 +109,7 @@ function RecordEditor({ entity, row, fields, close }: { entity: Entity; row: Rec
           : <input id={"edit-" + field.name} required type={field.type || "text"} min={field.min}
             max={field.type === "number" ? field.max : undefined} step={field.step}
             maxLength={field.type ? undefined : field.max || 160} {...bound} />}
-        <small>{errors[field.name]?.message && t(errors[field.name].message)}</small>
+        <small>{fieldError && t(fieldError)}</small>
       </div>;
     })}</div>
     {entity === "halls" && validLayout && <SeatGrid seats={previewHall(layout)} />}

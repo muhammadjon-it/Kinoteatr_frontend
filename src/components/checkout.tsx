@@ -12,11 +12,14 @@ import { useSeats } from "@/store/seats";
 import { money, type Session } from "@/types/cinema";
 import { CinemaState } from "./public";
 import { SeatGrid } from "./seat-grid";
+import { publicCopy } from "@/i18n/public-copy";
+import { useTranslations } from "@/components/preferences";
 
 type Customer = { customerName: string; phone: string };
 
 // Сана, зал ва вақт аз сеансҳои воқеии филм гирифта мешаванд.
 export function Checkout({ movieId, initial, preferred }: { movieId: string; initial: Session[]; preferred?: string }) {
+  const t = useTranslations(publicCopy);
   const first = initial.find((session) => session.id === preferred) || initial[0];
   const [date, setDate] = useState(first?.date || "");
   const [hall, setHall] = useState(first?.hallId || "");
@@ -37,12 +40,12 @@ export function Checkout({ movieId, initial, preferred }: { movieId: string; ini
   }
 
   return <section className="checkout-flow wrap">
-    <div className="checkout-heading"><h2>Choose a showtime</h2><p>Showtimes are in Dushanbe local time.</p></div>
-    {schedule.isError && <p className="form-error" role="alert">Could not update showtimes. <button onClick={() => schedule.refetch()}>Retry</button></p>}
-    {!sessions.length ? <CinemaState icon={<CalendarX2 size={24} />} title="There are no upcoming showtimes." /> : <div className="showtime-filters filters">
-      <label>Date<select value={dates.includes(date) ? date : ""} onChange={(event) => choose(event.target.value)}><option value="" disabled>Choose a date</option>{dates.map((item) => <option key={item}>{item}</option>)}</select></label>
-      <label>Hall<select value={halls.some((item) => item.hallId === hall) ? hall : ""} onChange={(event) => choose(date, event.target.value)}><option value="" disabled>Choose a hall</option>{halls.map((item) => <option key={item.hallId} value={item.hallId}>{item.hallName}</option>)}</select></label>
-      <label>Time<select value={times.some((item) => item.id === id) ? id : ""} onChange={(event) => setId(event.target.value)}><option value="" disabled>Choose a time</option>{times.map((item) => <option key={item.id} value={item.id}>{item.startTime}{item.hot ? " · Hot ticket" : ""}{item.available ? "" : " · Sold out"}</option>)}</select></label>
+    <div className="checkout-heading"><h2>{t("Choose a showtime")}</h2><p>{t("Showtimes are in Dushanbe local time.")}</p></div>
+    {schedule.isError && <p className="form-error" role="alert">{t("Could not update showtimes.")} <button onClick={() => schedule.refetch()}>{t("Retry")}</button></p>}
+    {!sessions.length ? <CinemaState icon={<CalendarX2 size={24} />} title={t("There are no upcoming showtimes.")} /> : <div className="showtime-filters filters">
+      <label>{t("Date")}<select aria-label={t("Date")} value={dates.includes(date) ? date : ""} onChange={(event) => choose(event.target.value)}><option value="" disabled>{t("Choose a date")}</option>{dates.map((item) => <option key={item}>{item}</option>)}</select></label>
+      <label>{t("Hall")}<select aria-label={t("Hall")} value={halls.some((item) => item.hallId === hall) ? hall : ""} onChange={(event) => choose(date, event.target.value)}><option value="" disabled>{t("Choose a hall")}</option>{halls.map((item) => <option key={item.hallId} value={item.hallId}>{item.hallName}</option>)}</select></label>
+      <label>{t("Time")}<select aria-label={t("Time")} value={times.some((item) => item.id === id) ? id : ""} onChange={(event) => setId(event.target.value)}><option value="" disabled>{t("Choose a time")}</option>{times.map((item) => <option key={item.id} value={item.id}>{item.startTime}{item.hot ? " · " + t("Hot ticket") : ""}{item.available ? "" : " · " + t("Sold out")}</option>)}</select></label>
     </div>}
     {times.some((session) => session.id === id) && <BookingForm key={id} id={id} />}
   </section>;
@@ -50,6 +53,7 @@ export function Checkout({ movieId, initial, preferred }: { movieId: string; ini
 
 // Ҳолати ҷойҳо мунтазам нав мешавад. Сервер нархи ниҳоиро тасдиқ мекунад.
 function BookingForm({ id }: { id: string }) {
+  const t = useTranslations(publicCopy);
   const router = useRouter();
   const lock = useRef(false);
   const { selected, toggle, reset } = useSeats();
@@ -87,25 +91,25 @@ function BookingForm({ id }: { id: string }) {
     }
   }
 
-  if (!map && query.isPending) return <div className="skeleton skeleton-wide" aria-label="Loading seats" />;
-  if (!map) return <p className="form-error" role="alert">Could not load seats. <button onClick={() => query.refetch()}>Try again</button></p>;
+  if (!map && query.isPending) return <div className="skeleton skeleton-wide" aria-label={t("Loading seats")} />;
+  if (!map) return <p className="form-error" role="alert">{t("Could not load seats.")} <button onClick={() => query.refetch()}>{t("Try again")}</button></p>;
 
   return <div className="booking-grid">
-    <section className="panel seat-panel"><div className="section-title"><div><h2>Choose seats</h2><p>{map.session.available} of {map.session.capacity} seats available</p></div>{map.hot && <span className="hot"><Flame size={15} /> Hot ticket</span>}</div>
+    <section className="panel seat-panel"><div className="section-title"><div><h2>{t("Choose seats")}</h2><p>{t("{available} of {capacity} seats available").replace("{available}", String(map.session.available)).replace("{capacity}", String(map.session.capacity))}</p></div>{map.hot && <span className="hot"><Flame size={15} /> {t("Hot ticket")}</span>}</div>
       <SeatGrid seats={map.seats} selected={selected} onSelect={map.started ? undefined : toggle} showPrices />
     </section>
     <form className="panel summary" onSubmit={(event) => void handleSubmit(submit)(event)}>
-      <div className="summary-heading"><span aria-hidden="true"><Ticket size={20} /></span><div><h2>Your booking</h2><p>{map.session.hallName} · {map.session.date} · {map.session.startTime}</p></div></div>
-      {map.started && <p role="status">This showtime has started.</p>}
-      {!map.started && !map.session.available && <p role="status">Sold out</p>}
-      {lost.length > 0 && <p className="form-error" role="alert">Seats {lost.join(", ")} were just booked. <button type="button" onClick={() => lost.forEach(toggle)}>Remove unavailable seats</button></p>}
-      <div className="selection-summary">{available.length ? available.map((seat) => <div key={seat.seatId}><span>{seat.seatId}</span><span>{money(seat.price)}</span></div>) : <p>Select seats from the map.</p>}</div>
-      <label>Name<input autoComplete="name" {...register("customerName")} /><small>{errors.customerName?.message}</small></label>
-      <label>Phone<input type="tel" autoComplete="tel" {...register("phone")} /><small>{errors.phone?.message}</small></label>
-      {query.isError && <p className="form-error" role="alert">Could not refresh availability. <button type="button" onClick={() => query.refetch()}>Retry</button></p>}
-      {error && <p className="form-error" role="alert">{error}</p>}
-      <div className="total" aria-live="polite"><span>Total</span><strong>{money(total)}</strong></div>
-      <button className="primary" disabled={isSubmitting || !available.length || !!lost.length || map.started}>{isSubmitting ? "Reserving…" : "Book now"} <ArrowRight size={17} /></button>
+      <div className="summary-heading"><span aria-hidden="true"><Ticket size={20} /></span><div><h2>{t("Your booking")}</h2><p>{map.session.hallName} · {map.session.date} · {map.session.startTime}</p></div></div>
+      {map.started && <p role="status">{t("This showtime has started.")}</p>}
+      {!map.started && !map.session.available && <p role="status">{t("Sold out")}</p>}
+      {lost.length > 0 && <p className="form-error" role="alert">{t("Seats {seats} were just booked.").replace("{seats}", lost.join(", "))} <button type="button" onClick={() => lost.forEach(toggle)}>{t("Remove unavailable seats")}</button></p>}
+      <div className="selection-summary">{available.length ? available.map((seat) => <div key={seat.seatId}><span>{seat.seatId}</span><span>{money(seat.price)}</span></div>) : <p>{t("Select seats from the map.")}</p>}</div>
+      <label>{t("Name")}<input autoComplete="name" {...register("customerName")} /><small>{t(errors.customerName?.message || "")}</small></label>
+      <label>{t("Phone")}<input type="tel" autoComplete="tel" {...register("phone")} /><small>{t(errors.phone?.message || "")}</small></label>
+      {query.isError && <p className="form-error" role="alert">{t("Could not refresh availability.")} <button type="button" onClick={() => query.refetch()}>{t("Retry")}</button></p>}
+      {error && <p className="form-error" role="alert">{t(error)}</p>}
+      <div className="total" aria-live="polite"><span>{t("Total")}</span><strong>{money(total)}</strong></div>
+      <button className="primary" disabled={isSubmitting || !available.length || !!lost.length || map.started}>{t(isSubmitting ? "Reserving…" : "Book now")} <ArrowRight size={17} /></button>
     </form>
   </div>;
 }
