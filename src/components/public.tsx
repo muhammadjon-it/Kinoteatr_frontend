@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, ChevronDown, Film, Search, Ticket } from "lucide-react";
+import { ArrowRight, Film, Search, Ticket } from "lucide-react";
 import { money, type Movie } from "@/types/cinema";
 import { CinemaMark } from "./cinema-graphics";
 import { publicCopy } from "@/i18n/public-copy";
@@ -66,7 +66,7 @@ export function MovieCatalogue({ movies }: { movies: Movie[] }) {
       <div><h2>{t("Now showing")}</h2><p>{t(movies.length === 1 ? "{count} film in the catalogue" : "{count} films in the catalogue").replace("{count}", String(movies.length))}</p></div>
       <div className="filters">
         <label className="search"><Search size={18} /><input aria-label={t("Search movies")} placeholder={t("Search movies")} value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-        <div className="select-control"><select aria-label={t("Genre")} value={genre} onChange={(event) => setGenre(event.target.value)}><option value="">{t("All genres")}</option>{genres.map((item) => <option key={item} value={item}>{t(item)}</option>)}</select><ChevronDown aria-hidden size={16} /></div>
+        <select aria-label={t("Genre")} value={genre} onChange={(event) => setGenre(event.target.value)}><option value="">{t("All genres")}</option>{genres.map((item) => <option key={item} value={item}>{t(item)}</option>)}</select>
       </div>
     </div>
     {!shown.length && <CinemaState icon={<Film size={24} />} title={t(movies.length ? "No films match your filters." : "No films are listed yet")}>

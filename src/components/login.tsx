@@ -15,7 +15,7 @@ export function Login() {
   const t = useTranslations(adminCopy);
   const [error, setError] = useState("");
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<{ email: string; password: string }>({ resolver: zodResolver(loginSchema) });
-  return <form className="panel login-form" noValidate onSubmit={handleSubmit(async (values) => {
+  return <form className="login-form" noValidate onSubmit={handleSubmit(async (values) => {
     setError("");
     const form = new FormData();
     form.set("email", values.email);
@@ -28,8 +28,18 @@ export function Login() {
       setError("Could not reach the server.");
     }
   })}>
-    <label>{t("Email")}<input type="email" autoComplete="username" {...register("email")} /><small>{errors.email?.message && t(errors.email.message)}</small></label>
-    <label>{t("Password")}<input type="password" autoComplete="current-password" {...register("password")} /><small>{errors.password?.message && t(errors.password.message)}</small></label>
+    <div className="field">
+      <label htmlFor="login-email">{t("Email")}</label>
+      <input id="login-email" type="email" autoComplete="username" aria-invalid={!!errors.email}
+        aria-describedby={errors.email ? "login-email-error" : undefined} {...register("email")} />
+      <small id="login-email-error">{errors.email?.message && t(errors.email.message)}</small>
+    </div>
+    <div className="field">
+      <label htmlFor="login-password">{t("Password")}</label>
+      <input id="login-password" type="password" autoComplete="current-password" aria-invalid={!!errors.password}
+        aria-describedby={errors.password ? "login-password-error" : undefined} {...register("password")} />
+      <small id="login-password-error">{errors.password?.message && t(errors.password.message)}</small>
+    </div>
     {error && <p className="form-error" role="alert">{t(error)}</p>}
     <button className="primary" disabled={isSubmitting}>{t(isSubmitting ? "Signing in…" : "Sign in")}</button>
   </form>;

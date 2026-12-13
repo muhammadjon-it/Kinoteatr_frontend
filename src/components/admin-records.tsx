@@ -100,16 +100,19 @@ function RecordEditor({ entity, row, fields, close }: { entity: Entity; row: Rec
     <div className="edit-fields">{fields.map((field) => {
       const bound = register(field.name, { required: "Required" });
       const fieldError = errors[field.name]?.message;
+      const id = "edit-" + field.name;
+      const errorId = id + "-error";
+      const control = { id, "aria-invalid": !!fieldError, "aria-describedby": fieldError ? errorId : undefined };
       return <div className="field" key={field.name}>
-        <label htmlFor={"edit-" + field.name}>{t(field.label)}</label>
+        <label htmlFor={id}>{t(field.label)}</label>
         {field.options ? <Select value={values[field.name] || ""} onValueChange={(value) => setValue(field.name, value, { shouldValidate: true })}>
-          <SelectTrigger id={"edit-" + field.name}><SelectValue placeholder={t("Choose " + field.label.toLowerCase())} /></SelectTrigger>
+          <SelectTrigger {...control}><SelectValue placeholder={t("Choose " + field.label.toLowerCase())} /></SelectTrigger>
           <SelectContent>{field.options.map(([value, label]) => <SelectItem key={value} value={value}>{field.name === "type" ? t(label) : label}</SelectItem>)}</SelectContent>
-        </Select> : field.type === "textarea" ? <textarea id={"edit-" + field.name} required maxLength={field.max} {...bound} />
-          : <input id={"edit-" + field.name} required type={field.type || "text"} min={field.min}
+        </Select> : field.type === "textarea" ? <textarea {...control} required maxLength={field.max} {...bound} />
+          : <input {...control} required type={field.type || "text"} min={field.min}
             max={field.type === "number" ? field.max : undefined} step={field.step}
             maxLength={field.type ? undefined : field.max || 160} {...bound} />}
-        <small>{fieldError && t(fieldError)}</small>
+        <small id={errorId}>{fieldError && t(fieldError)}</small>
       </div>;
     })}</div>
     {entity === "halls" && validLayout && <SeatGrid seats={previewHall(layout)} />}
@@ -168,7 +171,7 @@ export function AdminRecords({ entity, rows, movies, halls }: { entity: Entity; 
     <AdminTable key={[search, genre, movieId, hallId, date].join("|")} rows={visible} columns={columns[entity]} render={(row) => <tr key={row.id}>
       {"genre" in row ? <><td><Picture src={row.image} alt="" className="small-poster" /></td><td className="table-record">{row.title}</td><td>{row.genre}</td><td>{row.duration} {t("min")}</td><td>{row.releaseYear}</td></>
         : "rows" in row ? <><td className="table-record">{row.name}</td><td>{t(row.type)}</td><td>{row.rows}</td><td>{row.seatsPerRow}</td><td>{row.capacity}</td></>
-        : <><td className="table-record">{row.movieTitle}</td><td>{row.hallName}</td><td>{row.date}</td><td>{row.startTime}</td><td>{localTime(row.endsAt)}</td><td>{zones.map((zone) => <div key={zone}>{t(zone)}: {money(row.prices[zone])}</div>)}</td></>}
+          : <><td className="table-record">{row.movieTitle}</td><td>{row.hallName}</td><td>{row.date}</td><td>{row.startTime}</td><td>{localTime(row.endsAt)}</td><td>{zones.map((zone) => <div key={zone}>{t(zone)}: {money(row.prices[zone])}</div>)}</td></>}
       <td>
         <div className="row-actions">
           {!("genre" in row) && <button type="button" aria-label={t("View seats")} title={t("View seats")} onClick={() => view(row)}><Armchair size={16} aria-hidden="true" /></button>}

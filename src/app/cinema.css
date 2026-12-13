@@ -98,30 +98,19 @@ button:disabled { cursor:not-allowed; opacity:.5; }
 .catalogue-title h2 { font-size:clamp(2.2rem,4.4vw,3.65rem); font-weight:400; }
 .section-title p,.page-heading p,.checkout-heading p { margin-top:8px; color:var(--cinema-muted); }
 .filters { display:flex; flex-wrap:wrap; align-items:end; gap:10px; }
-.filters input,.filters select,.filters button:not(.primary),.filters .search,.field input,.field textarea,.summary input,.login-form input {
+.filters button:not(.primary) {
+  display:inline-flex;
+  gap:8px;
+  align-items:center;
   min-height:42px;
-  border:1px solid #ffffff28;
-  border-radius:8px;
-  background:#18181b;
-  color:inherit;
   padding:8px 12px;
-  min-width:0;
-}
-.cinema .filters input,.cinema .filters select,.cinema .filters button:not(.primary),.cinema .filters .search,.cinema .summary input {
+  border:1px solid var(--cinema-line);
+  border-radius:8px;
   background:var(--cinema-surface);
-  border-color:var(--cinema-line);
+  color:inherit;
 }
-.filters button:not(.primary),.search { display:inline-flex; gap:8px; align-items:center; }
-.filters .search input { border:0; padding:0; min-height:0; width:148px; background:transparent; }
-/* Focus ба тамоми ҷустуҷӯ тааллуқ дорад, аз ҷумла нишона ва матн. */
-.filters .search:focus-within { outline:2px solid var(--cinema-accent); outline-offset:2px; }
-.filters .search input:focus { outline:none; box-shadow:none; }
-.select-control { position:relative; }
-.select-control select { appearance:none; padding-right:36px; }
-.select-control svg { position:absolute; right:12px; top:13px; pointer-events:none; color:var(--cinema-muted); }
 .cinema .filters button.is-active { border-color:var(--cinema-accent); color:var(--cinema-accent); }
 .filters .check { display:flex; align-items:center; gap:8px; align-self:center; white-space:nowrap; font-size:.86rem; }
-.filters input[type=checkbox] { min-height:auto; accent-color:#ef9a59; }
 .filters label:not(.search,.check),.summary label,.login-form label,.field { display:grid; gap:6px; font-size:.88rem; }
 
 .movie-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; }
@@ -199,7 +188,7 @@ p.availability.sold-out { color:#edac9b; }
 .total { padding-block:10px 0; border-top:1px dashed var(--cinema-line); }
 .total strong { color:var(--cinema-accent); font-size:1.15rem; }
 .summary small:empty,.login-form small:empty,.field small:empty { display:none; }
-.summary small,.login-form small,.field small,.form-error { color:#fca5a5; }
+.form-error { color:#fca5a5; }
 .form-error { margin:8px 0; overflow-wrap:anywhere; }
 .form-error button { text-decoration:underline; }
 .cinema-state { display:grid; justify-items:center; gap:10px; text-align:center; padding:32px 20px; border:1px dashed var(--cinema-line); border-radius:12px; background:var(--cinema-surface); margin-block:12px; }
@@ -296,7 +285,6 @@ button.seat:focus-visible { outline-offset:1px; }
   .catalogue-title { align-items:stretch; gap:12px; }
   .catalogue-title .filters { flex:1 1 100%; }
   .catalogue-title .search { flex:1; }
-  .catalogue-title .search input { width:100%; }
   .movie-card-body { padding:10px; }
   .movie-card h3 { font-size:1rem; }
   .ticket-grid { grid-template-columns:minmax(0,1fr); }
@@ -329,7 +317,6 @@ button.seat:focus-visible { outline-offset:1px; }
 .admin-heading h1 { font-size:2.3rem; }
 .admin-heading p { color:#62636c; font-size:.83rem; margin-bottom:6px; }
 .admin-filters { margin-bottom:16px; }
-.admin-filters input,.admin-filters select,.field input,.field textarea,.login-form input { border-color:#d4d4d8; background:white; color:#18181b; max-width:100%; }
 .admin-filters a { font-size:.85rem; padding:10px; color:#6a420b; }
 .table-panel,.chart,.stat { background:white; border:1px solid #e4e4e7; border-radius:10px; min-width:0; }
 .table-scroll { overflow:auto; }
@@ -339,7 +326,7 @@ th { color:#52525b; font-weight:700; background:#fafafa; white-space:nowrap; }
 td code { font-size:.72rem; overflow-wrap:anywhere; }
 .row-actions { display:flex; gap:8px; white-space:nowrap; }
 .row-actions button,td button { color:#694006; text-decoration:underline; }
-.row-actions button.danger,.admin .form-error,.admin-dialog .form-error,.login-shell .form-error,.login-form small,.field small,[role=alertdialog] .form-error { color:#ac2525; }
+.row-actions button.danger,.admin .form-error,.admin-dialog .form-error,.login-shell .form-error,[role=alertdialog] .form-error { color:#ac2525; }
 .pagination,.pagination > div { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .pagination { padding:10px 12px; font-size:.78rem; color:#52525b; }
 .pagination button,.dialog-buttons > button:not(.primary) { display:inline-grid; place-items:center; border:1px solid #d4d4d8; border-radius:6px; padding:6px 9px; }

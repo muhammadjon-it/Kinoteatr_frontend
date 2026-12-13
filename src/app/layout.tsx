@@ -5,6 +5,7 @@ import { getPreferences } from "@/i18n/server";
 import "./globals.css";
 import "./cinema.css";
 import "./preferences.css";
+import "./controls.css";
 
 export const metadata: Metadata = { title: "Kinohouse", description: "Find your next film and reserve cinema seats." };
 

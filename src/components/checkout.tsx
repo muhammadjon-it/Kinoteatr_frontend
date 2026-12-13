@@ -104,8 +104,18 @@ function BookingForm({ id }: { id: string }) {
       {!map.started && !map.session.available && <p role="status">{t("Sold out")}</p>}
       {lost.length > 0 && <p className="form-error" role="alert">{t("Seats {seats} were just booked.").replace("{seats}", lost.join(", "))} <button type="button" onClick={() => lost.forEach(toggle)}>{t("Remove unavailable seats")}</button></p>}
       <div className="selection-summary">{available.length ? available.map((seat) => <div key={seat.seatId}><span>{seat.seatId}</span><span>{money(seat.price)}</span></div>) : <p>{t("Select seats from the map.")}</p>}</div>
-      <label>{t("Name")}<input autoComplete="name" {...register("customerName")} /><small>{t(errors.customerName?.message || "")}</small></label>
-      <label>{t("Phone")}<input type="tel" autoComplete="tel" {...register("phone")} /><small>{t(errors.phone?.message || "")}</small></label>
+      <div className="field">
+        <label htmlFor="booking-name">{t("Name")}</label>
+        <input id="booking-name" autoComplete="name" aria-invalid={!!errors.customerName}
+          aria-describedby={errors.customerName ? "booking-name-error" : undefined} {...register("customerName")} />
+        <small id="booking-name-error">{t(errors.customerName?.message || "")}</small>
+      </div>
+      <div className="field">
+        <label htmlFor="booking-phone">{t("Phone")}</label>
+        <input id="booking-phone" type="tel" autoComplete="tel" aria-invalid={!!errors.phone}
+          aria-describedby={errors.phone ? "booking-phone-error" : undefined} {...register("phone")} />
+        <small id="booking-phone-error">{t(errors.phone?.message || "")}</small>
+      </div>
       {query.isError && <p className="form-error" role="alert">{t("Could not refresh availability.")} <button type="button" onClick={() => query.refetch()}>{t("Retry")}</button></p>}
       {error && <p className="form-error" role="alert">{t(error)}</p>}
       <div className="total" aria-live="polite"><span>{t("Total")}</span><strong>{money(total)}</strong></div>

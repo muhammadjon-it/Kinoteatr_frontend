@@ -1,0 +1,87 @@
+/* Майдонҳо дар мизоҷ, вуруд ва админ аз як қоида истифода мебаранд. */
+:is(.filters, .summary, .login-form, .field) {
+  --field-ink: var(--admin-text, var(--cinema-ink, #27221e));
+  --field-muted: var(--admin-muted, var(--cinema-muted, #665747));
+  --field-surface: color-mix(in srgb, var(--admin-surface, var(--cinema-surface, white)), var(--field-ink) 4%);
+  --field-line: color-mix(in srgb, var(--admin-edge, var(--cinema-line, #d4d4d4)), var(--field-ink) 16%);
+  --field-focus: var(--admin-accent, var(--cinema-accent, #8f451b));
+  --field-error: var(--admin-danger, #fca5a5);
+}
+
+.filters :is(input:not([type=checkbox]), select),
+.filters .search,
+:is(.summary, .login-form, .field) :is(input, textarea),
+.field > [role=combobox] {
+  min-height: 42px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--field-line);
+  border-radius: 8px;
+  background-color: var(--field-surface);
+  color: var(--field-ink);
+  font-size: .9rem;
+  line-height: 1.4;
+}
+
+:is(.summary, .login-form, .field) :is(input, textarea),
+.field > [role=combobox] { width: 100%; }
+
+.filters select {
+  appearance: none;
+  padding-right: 36px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238c8074' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 16px;
+}
+.filters select option { background-color: var(--field-surface); color: var(--field-ink); }
+.filters input[type=checkbox] { width: 17px; height: 17px; flex: none; accent-color: var(--field-focus); }
+:is(.filters, .field) input:is([type=date], [type=time])::-webkit-calendar-picker-indicator { opacity: .8; cursor: pointer; }
+:is(.filters, .summary, .login-form, .field) :is(input, textarea)::placeholder { color: var(--field-muted); opacity: 1; }
+:is(.filters, .summary, .login-form, .field) :is(input, select, textarea, [role=combobox]):disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+/* Ҳалқа дар дохили қуттӣ аст, то канорҳои form онро набуранд. */
+.filters :is(input:not([type=checkbox]), select):focus,
+.filters .search:focus-within,
+:is(.summary, .login-form, .field) :is(input, textarea):focus,
+.field > [role=combobox]:focus-visible,
+.field > [role=combobox][data-state=open] {
+  outline: 2px solid var(--field-focus);
+  outline-offset: -2px;
+}
+.filters .search { display: inline-flex; gap: 8px; align-items: center; cursor: text; }
+.filters .search svg { flex: none; color: var(--field-muted); }
+.filters .search input {
+  width: 148px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.filters .search input:focus { outline: none; box-shadow: none; }
+
+:is(.summary, .login-form, .field) [aria-invalid=true] { border-color: var(--field-error); }
+:is(.summary, .login-form, .field) [aria-invalid=true]:focus { outline-color: var(--field-error); }
+:is(.summary, .login-form, .field) small { color: var(--field-error); overflow-wrap: anywhere; }
+html[data-theme=light] .cinema :is(.summary, .field) { --field-error: #9c2e24; }
+
+/* Autofill ранги худи майдонро мегирад, аз ҷумла барои пароли захирашуда. */
+:is(.filters, .summary, .login-form, .field) input:is(:autofill, :-webkit-autofill) {
+  -webkit-text-fill-color: var(--field-ink);
+  caret-color: var(--field-ink);
+  box-shadow: inset 0 0 0 100px var(--field-surface);
+}
+
+@media (max-width: 580px) {
+  .filters :is(input:not([type=checkbox]), select),
+  :is(.summary, .login-form, .field) :is(input, textarea, [role=combobox]) { font-size: 1rem; }
+  .catalogue-title .search input { width: 100%; }
+}
+

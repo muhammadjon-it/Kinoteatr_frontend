@@ -182,19 +182,6 @@
   background: var(--admin-surface);
 }
 .admin .admin-filters label { color: var(--admin-muted); font-size: 12px; font-weight: 630; gap: 6px; }
-.admin .admin-filters input,
-.admin .admin-filters select,
-.admin-dialog .field :is(input, textarea, button),
-.login-shell .login-form input {
-  min-height: 40px;
-  max-width: 100%;
-  padding: 8px 12px;
-  border: 1px solid #dce2dc;
-  border-radius: 8px;
-  background: var(--admin-surface);
-  color: var(--admin-text);
-  font-size: 14px;
-}
 .admin .admin-filters a { display: inline-flex; align-items: center; min-height: 40px; color: var(--admin-accent); font-weight: 590; }
 .admin-search {
   display: inline-flex;

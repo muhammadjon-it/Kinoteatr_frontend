@@ -23,7 +23,7 @@
   border-radius:8px;
 }
 .preference-language { padding:0; }
-.preference-language:focus-within { outline:2px solid var(--control-focus); outline-offset:2px; }
+.preference-language:focus-within { outline:2px solid var(--control-focus); outline-offset:-2px; }
 .preference-language svg { position:absolute; color:var(--control-muted); pointer-events:none; }
 .preference-language svg:first-child { left:8px; }
 .preference-language select {
@@ -111,11 +111,6 @@ html[data-theme=dark] .admin .admin-secondary:hover { border-color:#8a6040; back
 html[data-theme=dark] .admin :is(th,tr:hover,tr:focus-within),
 html[data-theme=dark] .admin .small-poster { background:var(--admin-canvas); }
 html[data-theme=dark] .admin .table-code { color:var(--admin-accent); }
-html[data-theme=dark] :is(.admin,.admin-dialog,.login-shell) :is(.admin-filters,.field,.login-form) :is(input,textarea,select) {
-  border-color:var(--admin-edge);
-  background:var(--admin-surface);
-  color:var(--admin-text);
-}
 html[data-theme=dark] .login-shell .login-form { background:transparent; }
 html[data-theme=dark] .admin .ticket-status { background:#263f32; color:#b5d8c5; }
 html[data-theme=dark] .admin .ticket-status.occupied { background:#3c332e; color:#e4ccbb; }
